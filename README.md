@@ -15,7 +15,12 @@ The site presents enterprise software development, systems administration, API i
 - Cloudflare Workers Static Assets
 
 ## Local development
-**Node.js 24** with npm is the recommended version for local development. The Node.js version used by the Cloudflare production build has **not yet been verified**, so `package.json` does not enforce a Node version yet.
+**Node.js 24 is required** (`>=24.15.0 <25`, set in `package.json` `engines`). `.node-version` pins the major version for tools that read it.
+
+| Environment | Node.js | npm |
+|---|---|---|
+| Cloudflare Workers Builds (verified from build log) | 24.22.1 | 10.9.2 |
+| Local development (reference workstation) | 24.22.3 | 11.x |
 
 | Task | Command |
 |---|---|
@@ -33,6 +38,11 @@ Development builds show clearly marked placeholder content. Production builds ex
 
 ## Deployment
 Deployment is automated by the existing GitHub → Cloudflare integration: changes merged to `main` are built and deployed to production. Manual deploys with Wrangler are not used.
+
+| Cloudflare build setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` (uses the project's Wrangler version from `package-lock.json`) |
 
 Work happens on feature branches and reaches `main` through pull requests.
 
