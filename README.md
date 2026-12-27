@@ -10,7 +10,7 @@ The site presents enterprise software development, systems administration, API i
 - React + TypeScript, built with Vite
 - Plain CSS with CSS custom properties
 - ESLint
-- Vitest + React Testing Library (planned)
+- Vitest + React Testing Library
 - GitHub Actions CI (planned)
 - Cloudflare Workers Static Assets
 
@@ -22,8 +22,12 @@ The site presents enterprise software development, systems administration, API i
 | Install dependencies | `npm ci` |
 | Start the dev server | `npm run dev` |
 | Lint | `npm run lint` |
+| Run tests once | `npm test` |
+| Run tests in watch mode | `npm run test:watch` |
 | Type-check and build for production (`dist/`) | `npm run build` |
 | Preview the production build | `npm run preview` |
+
+Tests use Vitest, React Testing Library and jsdom. Test files sit next to the code they test (`*.test.ts` / `*.test.tsx`); shared setup is in `src/test/setup.ts`.
 
 Development builds show clearly marked placeholder content. Production builds exclude it (see [ARCHITECTURE.md §3](docs/ARCHITECTURE.md)).
 
