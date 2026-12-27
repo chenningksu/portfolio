@@ -1,0 +1,68 @@
+# Quality checks for every push to a feature branch and every pull request to main.
+# This workflow never deploys. Production deployment is handled solely by the
+# existing GitHub -> Cloudflare integration (ARCHITECTURE.md §6).
+name: CI
+
+on:
+  push:
+    branches:
+      - 'feature/**'
+  pull_request:
+    branches:
+      - main
+
+# Read-only access to repository contents; no other scopes, no secrets.
+permissions:
+  contents: read
+
+# Cancel superseded runs for the same branch or pull request.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Audit, lint, type-check, test, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      # Actions are pinned to full commit SHAs; the comment shows the release.
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js from .node-version
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Show tool versions
+        run: |
+          node --version
+          npm --version
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit dependencies for known vulnerabilities
+        run: npm audit
+
+      - name: Verify registry signatures and provenance
+        run: npm audit signatures
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      # Runs tsc, vite build and scripts/check-dist.mjs (production build verification).
+      - name: Build and verify production output
+        run: npm run build

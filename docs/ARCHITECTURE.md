@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document status | **Approved — Implementation Baseline** |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-12-26 |
 | Requirements baseline | [REQUIREMENTS.md](REQUIREMENTS.md) v1.0 |
 | Governing instructions | [CLAUDE.md](../CLAUDE.md) |
@@ -76,7 +76,7 @@ public/                      Copied to dist/ unchanged
 └── _headers                 Security and cache headers (NFR-012, NFR-010)
 
 scripts/
-└── check-dist.mjs           Post-build scan of dist/ (§3, §5)
+└── check-dist.mjs           Production build verification, native Node.js, run by `npm run build` (§3.2, §5)
 ```
 
 **Responsibilities and rules**
@@ -116,14 +116,14 @@ Filtering at runtime would hide unapproved entries but still ship them in the Ja
 |---|---|
 | 1. Repository rule | Only two kinds of content are committed: **approved** real content (`approved: true`) in `src/content/*.ts`, and **fictional placeholders** (`approved: false`, text prefixed `[PLACEHOLDER]`) in `src/content/placeholders/`. Unapproved *real* drafts are never committed, because the repository is public. |
 | 2. Build-time selection | `content/index.ts` includes placeholders only when `import.meta.env.DEV` is true. Vite replaces this flag with a constant, so production builds remove the placeholder branch and its imports. |
-| 3. Verification | Exclusion is verified against a **real production build** (see below). `scripts/check-dist.mjs` also fails the build if `dist/` contains `[PLACEHOLDER]`, and unit tests assert that every entry in the production content files has `approved: true`. |
+| 3. Verification | Exclusion is verified against a **real production build** (see below) by `scripts/check-dist.mjs`, which runs automatically at the end of every `npm run build`. Unit tests also assert that every entry in the production content files has `approved: true`. |
 
 **Verification requirement:** layers 1 and 2 are design measures, not proof. Static imports, tree-shaking behavior and the `[PLACEHOLDER]` marker scan must **not** be treated as evidence on their own that unapproved content has been removed. Exclusion is accepted only after these checks on actual production build output:
 1. Run a real production build (`npm run build`) locally and in CI.
-2. Run a production build test that loads every placeholder and unapproved entry from source and searches all files in `dist/` for each distinctive text value (titles, summaries, descriptions, link URLs), not just the marker. Any match fails the test.
+2. `scripts/check-dist.mjs` (native Node.js, no dependencies) scans every text file in `dist/`. It reads every string value from the placeholder source files in `src/content/placeholders/` (without executing them) and fails the build if any of those values, in raw or JavaScript-escaped form, or the `[PLACEHOLDER]` marker appears. It also verifies that `index.html` and every asset it references exist. Matched values are never printed.
 3. Serve the build with `npm run preview` and confirm in the browser that sections without approved content, and their nav links, are absent.
 
-The marker scan remains as a fast safety net.
+Because it is part of `npm run build`, the script runs locally, in CI and in Cloudflare's production build, so a failed check blocks deployment. Its known limits are computed strings, template literals containing `${…}` and placeholder values shorter than 8 characters; this is one reason the manual check (3) and content review remain required.
 
 ```mermaid
 flowchart LR
@@ -131,7 +131,7 @@ flowchart LR
   P["content/placeholders/*.ts<br/>approved: false"] -->|"only if import.meta.env.DEV"| I
   I --> S["Sections"]
   S --> B["vite build → dist/"]
-  B --> C{"check-dist.mjs<br/>[PLACEHOLDER] found?"}
+  B --> C{"check-dist.mjs<br/>placeholder marker or value found?"}
   C -->|yes| F["Build fails"]
   C -->|no| OK["Deployable"]
 ```
@@ -141,7 +141,7 @@ In development, the page displays placeholder content so the layout can be built
 ### 3.3 Confidential information (NFR-012, CR-03, CR-06)
 - Confidential employer information is never written to any file in the repository: content, comments, tests, fixtures or commit messages.
 - Screenshots and diagrams (e.g., for AdminPortal) are created from sanitized or fictional data and approved before they are committed.
-- `check-dist.mjs` also flags private IPv4 address patterns (10.x, 172.16–31.x, 192.168.x) in `dist/` as a safety net. It does not replace review before each commit.
+- `check-dist.mjs` also fails the build on private IPv4 addresses (RFC 1918: 10/8, 172.16/12, 192.168/16) and common credential formats (private-key blocks, AWS access keys, GitHub and Slack tokens) in `dist/`, as a safety net. It does not replace review before each commit.
 - The résumé PDF (FR-010) and contact links (FR-011) are added only after owner approval; until then no link is rendered.
 
 ---
@@ -179,8 +179,7 @@ In development, the page displays placeholder content so the layout can be built
 | Type checking | `tsc -b` (strict) | Locally, in CI | NFR-007 |
 | Linting | ESLint (existing config; type-aware and a11y rules proposed later) | Locally, in CI | NFR-008 |
 | Unit / component tests | Vitest + React Testing Library + jsdom | Locally, in CI | NFR-015 AC2 (see below) |
-| Production build test | Vitest test that reads `dist/` and checks it for every placeholder and unapproved content value (§3.2) | After `vite build`, locally and in CI | NFR-009 |
-| Build output check | `scripts/check-dist.mjs` (Node only, no dependencies): placeholder marker and private IP scan | After `vite build`, locally and in CI | NFR-009, NFR-012 |
+| Production build verification | `scripts/check-dist.mjs` (native Node.js, no dependencies): build structure, placeholder marker and values, private IPv4 and credential patterns (§3.2, §3.3). Also runnable alone with `npm run check:dist`. | At the end of every `npm run build`: locally, in CI and in Cloudflare's build | NFR-009, NFR-012 |
 | Responsive testing | Browser DevTools at 320, 375, 768, 1024, 1280, 1920 px and 200% zoom | Manually, before release | NFR-002 |
 | Automated accessibility | Lighthouse and axe DevTools on the production preview (`npm run preview`) | Manually, before release | NFR-003 AC1–2 |
 | Manual accessibility | Keyboard-only walkthrough, NVDA or Narrator, contrast checks, WCAG 2.2 AA review | Manually, before release | NFR-003 AC3–6, NFR-004, NFR-005 |
@@ -192,7 +191,9 @@ In development, the page displays placeholder content so the layout can be built
 - Mobile menu: the toggle updates `aria-expanded`; Escape closes the menu and focuses the toggle; choosing a link closes the menu.
 - Content-driven sections render the entries they are given.
 - Every production content entry has `approved: true`.
-- No placeholder or unapproved content value appears anywhere in the production build output (`dist/`).
+- Content selection returns placeholder content only in development mode.
+
+Build-output checks (no placeholder value anywhere in `dist/`) are handled by `scripts/check-dist.mjs`, not by component tests (§3.2).
 
 **Approved dev dependencies** (owner approval recorded in §9; installed in plan step 3, not before): `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`.
 
@@ -205,7 +206,7 @@ Automated results support, but do not establish, WCAG 2.2 AA conformance (NFR-00
 ```mermaid
 flowchart LR
   D["Local work on<br/>feature/portfolio-homepage"] -->|"push (approved)"| G["GitHub"]
-  G --> CI["GitHub Actions CI<br/>lint · typecheck · test · build · check-dist"]
+  G --> CI["GitHub Actions CI<br/>audit · lint · typecheck · test · build + check-dist"]
   G -->|"pull request to main (approved)"| PR["Review + CI must pass"]
   PR -->|"merge (approved)"| M["main"]
   M --> CF["Existing Cloudflare GitHub integration<br/>builds and deploys to production"]
@@ -213,7 +214,8 @@ flowchart LR
 
 1. **Feature branches:** all work happens on `feature/portfolio-homepage` (TC-08), in small commits. Commits, pushes, PRs and merges each need explicit approval (CLAUDE.md).
 2. **CI (`.github/workflows/ci.yml`):** runs on pushes to `feature/**` and on pull requests to `main`.
-   - Steps: checkout, set up Node 24 with npm cache, then `npm ci`, `npm run lint`, `tsc -b`, `vitest run`, `vite build`, the production build test (§3.2), and `node scripts/check-dist.mjs`.
+   - Steps: checkout, set up Node from `.node-version` with npm cache, then `npm ci`, `npm audit`, `npm audit signatures`, `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build` (which runs `scripts/check-dist.mjs`).
+   - Actions are pinned to full commit SHAs; the runner is `ubuntu-24.04`.
    - Runs with read-only `contents` permission and no secrets.
    - Uses free Actions minutes for public repositories (NFR-015 AC5, NFR-014).
 3. **Pull requests:** the release PR to `main` must have passing CI before merge (NFR-015 AC4, REQUIREMENTS §8). Branch protection on `main` requiring CI is approved in principle, subject to the repository's GitHub plan supporting it. It is configured only after CI is set up and working (§9).
@@ -244,9 +246,9 @@ Each step is one small, reviewable commit on `feature/portfolio-homepage`. Steps
 | 1 | **Project hygiene:** add `.wrangler/` to `.gitignore`; add `.gitattributes` for consistent line endings across Windows and Linux (text files normalized to LF, binary files such as images and PDFs marked `binary`), then confirm `git status` shows no unexpected changes; set `"strict": true` explicitly in `tsconfig.app.json`. Standardize on Node 24 (`engines`, `@types/node` aligned to 24) **only after verifying that the Cloudflare build environment supports it** (§9). | NFR-007 |
 | 2 | **Remove starter boilerplate:** delete the demo assets, counter and template CSS; add a minimal semantic `App` shell (`<main>`); replace the template README. | NFR-006, NFR-008 |
 | 3 | **Test tooling:** install the five approved test dependencies (§5); add `test` script, `src/test/setup.ts` and a first smoke test. | NFR-015 |
-| 4 | **CI and build checks:** add `scripts/check-dist.mjs`, the production build test (§3.2) and `.github/workflows/ci.yml`. Once CI is confirmed working, propose branch protection for `main` **(GitHub settings change: approval)**. | NFR-015, NFR-009, NFR-012 |
+| 4 | **CI and build checks:** add `scripts/check-dist.mjs` (production build verification, §3.2), run it from `npm run build`, and add `.github/workflows/ci.yml`. Once CI is confirmed working, propose branch protection for `main` **(GitHub settings change: approval)**. | NFR-015, NFR-009, NFR-012 |
 | 5 | **Design tokens and base styles:** `tokens.css` and `base.css` (dark theme, focus styles, reduced motion); verify contrast. | NFR-001, NFR-003 – NFR-005 |
-| 6 | **Content model:** `types/content.ts`, `content/index.ts` with DEV-only placeholders, fictional placeholder data, approval-flag tests. Prove exclusion with a real production build and the production build test (§3.2). | NFR-007, NFR-009, CR-07 |
+| 6 | **Content model:** `types/content.ts`, `content/index.ts` with DEV-only placeholders, fictional placeholder data, approval-flag tests. Prove exclusion with a real production build and `check-dist.mjs` (§3.2). | NFR-007, NFR-009, CR-07 |
 | 7 | **Layout:** `SkipLink`, `Header` with responsive nav and mobile disclosure menu, `Footer`, `Section`, `sectionConfig.ts`, with tests. | FR-001, FR-012 – FR-014, NFR-004 |
 | 8 | **Hero and About.** | FR-002, FR-003 |
 | 9 | **Projects:** featured AdminPortal layout, `ProjectCard`, `ExternalLink`, `TagList`. | FR-004 – FR-006 |
@@ -280,3 +282,4 @@ Recorded 2026-12-26.
 |---|---|---|---|
 | 0.1 | 2026-12-26 | AI-assisted draft | Initial architecture draft for owner review. |
 | 1.0 | 2026-12-26 | Owner | Architecture and implementation plan approved as the implementation baseline. Owner decisions recorded (§9). Added: production content exclusion must be proven by testing real production build output (§3.2, §5, §6, §7, plan steps 4 and 6); `.gitattributes` added to project hygiene (step 1); Cloudflare preview verification required before the first push (§6, §8). |
+| 1.1 | 2026-12-26 | AI-assisted, owner-approved | Documentation correction: production build verification is implemented as the native Node.js script `scripts/check-dist.mjs`, run by `npm run build`, rather than a Vitest-based build-output test (§2, §3.2, §3.3, §5, §6, plan steps 4 and 6). CI steps updated to match the implemented workflow, including `npm audit` and `npm audit signatures`. No change to requirements or approved scope. |
