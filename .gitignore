@@ -12,6 +12,19 @@ dist
 dist-ssr
 *.local
 
+# Test coverage output
+coverage
+
+# Wrangler local state and cache
+.wrangler/
+
+# Local environment and secrets files (never commit)
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

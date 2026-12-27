@@ -1,0 +1,22 @@
+# Line endings: store text files with LF and check them out with LF
+# on every platform (Windows and Linux CI alike).
+* text=auto eol=lf
+
+# Windows batch files require CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# SVG is XML text.
+*.svg text
+
+# Binary assets: no line-ending conversion, no text diffs.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.avif  binary
+*.ico   binary
+*.pdf   binary
+*.woff  binary
+*.woff2 binary
