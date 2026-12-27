@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { SiteContent } from '../types/content'
+import { designPreview } from './placeholders/designPreview'
 import { placeholderSite } from './placeholders/site'
 import { productionSite } from './site'
 
@@ -33,6 +34,11 @@ describe('placeholder content', () => {
   it('is marked unapproved and carries the placeholder marker', () => {
     expect(placeholderSite.approved).toBe(false)
     expect(textValues(placeholderSite).some((text) => text.includes(PLACEHOLDER_MARKER))).toBe(true)
+  })
+
+  it('design preview text is marked unapproved and carries the placeholder marker', () => {
+    expect(designPreview.approved).toBe(false)
+    expect(designPreview.intro).toContain(PLACEHOLDER_MARKER)
   })
 })
 
