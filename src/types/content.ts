@@ -3,8 +3,61 @@ export interface ContentEntry {
   readonly approved: boolean
 }
 
-/** Top-level page content shown by the application shell. */
+/** Application shell content: fallback heading and an optional development notice. */
 export interface SiteContent extends ContentEntry {
   readonly heading: string
   readonly notice?: string
+}
+
+/** An image imported through Vite, with intrinsic dimensions to prevent layout shift (NFR-002). */
+export interface ImageAsset {
+  readonly src: string
+  readonly alt: string
+  readonly width: number
+  readonly height: number
+}
+
+/** Owner identity shown in the hero, header and footer (FR-002, FR-012). */
+export interface Profile extends ContentEntry {
+  readonly name: string
+  readonly title: string
+  readonly introduction: string
+  readonly headshot?: ImageAsset
+}
+
+/** About section text (FR-003). Each string is one paragraph. */
+export interface AboutContent extends ContentEntry {
+  readonly paragraphs: readonly string[]
+}
+
+/** A labelled fact about an education entry, e.g. "Expected graduation". */
+export interface EducationDetail {
+  readonly label: string
+  readonly value: string
+}
+
+/** Education entry (FR-009); also highlighted in the About section. */
+export interface EducationEntry extends ContentEntry {
+  readonly institution: string
+  readonly degree: string
+  readonly details: readonly EducationDetail[]
+}
+
+/** External professional profile link (FR-011). `label` is the full accessible name. */
+export interface ProfileLink extends ContentEntry {
+  readonly id: string
+  readonly label: string
+  readonly href: string
+}
+
+/**
+ * Everything the page renders. Optional or empty parts mean "no approved
+ * content", and the matching section and nav link are omitted (FR-013).
+ */
+export interface PortfolioContent {
+  readonly site: SiteContent
+  readonly profile?: Profile
+  readonly about?: AboutContent
+  readonly education: readonly EducationEntry[]
+  readonly links: readonly ProfileLink[]
 }

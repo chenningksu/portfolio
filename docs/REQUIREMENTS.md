@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document status | **Approved — Implementation Baseline** |
-| Version | 1.0 |
+| Version | 1.1 |
 | Date | 2026-11-29 |
 | Production URL | https://christopher-henning.com |
 | Repository | `chenningksu/portfolio` (public) |
@@ -43,6 +43,8 @@ This document defines the requirements for the initial release (v1.0) of the own
 
 **Content status:**
 - **⚠ Pending owner approval:** content or assets that must be supplied or verified by the owner before publication. Placeholders must be clearly marked and must never be presented as real information.
+- **✅ Approved:** the owner has approved publication of the content; the specific approved items are recorded in §4.4.
+- **◐ Partially approved:** some items are approved (§4.4); the rest remain pending.
 
 **Viewport ranges** used in acceptance criteria:
 | Name | Width |
@@ -58,17 +60,17 @@ This document defines the requirements for the initial release (v1.0) of the own
 | ID | Requirement | Priority | Content status |
 |---|---|---|---|
 | FR-001 | Responsive header and navigation | Must | — |
-| FR-002 | Hero section | Must | ⚠ Pending |
-| FR-003 | About section | Must | ⚠ Pending |
+| FR-002 | Hero section | Must | ✅ Approved |
+| FR-003 | About section | Must | ✅ Approved |
 | FR-004 | Featured projects section | Must | ⚠ Pending |
 | FR-005 | AdminPortal flagship project | Must | ⚠ Pending |
 | FR-006 | Additional project cards | Should | ⚠ Pending |
 | FR-007 | Professional experience section | Must | ⚠ Pending |
 | FR-008 | Technical skills by category | Must | ⚠ Pending |
-| FR-009 | Education and academic accomplishments | Must | ⚠ Pending |
+| FR-009 | Education and academic accomplishments | Must | ◐ Partially approved |
 | FR-010 | Résumé access | Should | ⚠ Pending |
-| FR-011 | Contact section | Must | ⚠ Pending |
-| FR-012 | Footer | Must | ⚠ Pending |
+| FR-011 | Contact section | Must | ◐ Partially approved |
+| FR-012 | Footer | Must | ✅ Approved |
 | FR-013 | Accessible anchor-based navigation | Must | — |
 | FR-014 | Responsive mobile navigation | Must | — |
 
@@ -91,7 +93,7 @@ The first section shall present the owner's professional name, professional titl
 3. Provides at least two calls to action (e.g., "View projects" linking to `#projects` and "Contact" linking to `#contact`).
 4. The name, title, and calls to action are visible without scrolling at 1280 × 720 and 375 × 667.
 
-**⚠ Pending owner approval:** display name, professional title, introduction text, optional profile photo.
+**✅ Approved (2026-12-26, §4.4):** display name, professional title, introduction text, profile photo.
 
 ### FR-003 — About section
 The site shall include an About section describing the owner's professional background, emphasizing the areas in §4.
@@ -101,7 +103,7 @@ The site shall include an About section describing the owner's professional back
 2. Text is loaded from a typed content file, not hard-coded in the component (see NFR-009).
 3. All statements are approved by the owner before release.
 
-**⚠ Pending owner approval:** all About text.
+**✅ Approved (2026-12-26, §4.4):** the three About paragraphs, including the AdminPortal name.
 
 ### FR-004 — Featured projects section
 The site shall include a Projects section that presents the flagship project prominently, followed by additional projects.
@@ -164,7 +166,8 @@ The site shall present education and academic accomplishments.
 2. Each entry shows the institution, degree or program, and status or dates as approved.
 3. Accomplishments and certifications are listed only if verified by the owner.
 
-**⚠ Pending owner approval:** institutions, degrees, dates, accomplishments, certifications.
+**✅ Approved (2026-12-26, §4.4):** Kennesaw State University, the Bachelor of Science in Information Technology with the Enterprise Systems concentration, expected graduation Spring 2027, cumulative GPA 3.81.
+**⚠ Pending owner approval:** all other academic accomplishments, honors, coursework and certifications.
 
 ### FR-010 — Résumé access
 The site shall provide access to the owner's résumé once an approved résumé is available.
@@ -186,7 +189,8 @@ The site shall provide a contact section with approved professional links.
 3. No contact form is included (see §7).
 4. Each link has a descriptive accessible name (e.g., "GitHub profile", not "Click here").
 
-**⚠ Pending owner approval:** which contact links and addresses are published.
+**✅ Approved (2026-12-26, §4.4):** LinkedIn and GitHub profile links.
+**⚠ Pending owner approval:** any other contact links or addresses (for example, email), and the Contact section itself.
 
 ### FR-012 — Footer
 The site shall include a footer.
@@ -196,7 +200,7 @@ The site shall include a footer.
 2. Contains a copyright notice with the owner's name and the current year.
 3. May repeat the approved professional links from FR-011.
 
-**⚠ Pending owner approval:** copyright name format.
+**✅ Approved (2026-12-26, §4.4):** copyright notice "© {current year} Christopher Henning".
 
 ### FR-013 — Accessible anchor-based navigation
 In-page navigation shall use anchor links to section IDs.
@@ -384,25 +388,42 @@ Content shall emphasize the following areas, as supported by verified experience
 | CR-07 | Placeholder content may be used for local development only if it is fictional or sanitized and clearly identified as a placeholder. Placeholders must never resemble real employer data. |
 
 ### 4.3 Pending content and assets register
-All items below are **⚠ pending owner approval**. Until an item is approved, it must not appear in the production website or production build output (NFR-009). Clearly identified fictional or sanitized placeholders may be used for local development only (CR-07).
+Until an item is approved, it must not appear in the production website or production build output (NFR-009). Clearly identified fictional or sanitized placeholders may be used for local development only (CR-07). Approved items are listed exactly in §4.4.
 
 | Item | Needed for | Status |
 |---|---|---|
-| Display name and professional title | FR-002, FR-012, NFR-011 | ⚠ Pending |
-| Hero introduction text | FR-002 | ⚠ Pending |
-| Profile photo (optional) | FR-002 | ⚠ Pending |
-| About text | FR-003 | ⚠ Pending |
-| AdminPortal case study and images | FR-005 | ⚠ Pending |
+| Display name and professional title | FR-002, FR-012, NFR-011 | ✅ Approved 2026-12-26 |
+| Hero introduction text | FR-002 | ✅ Approved 2026-12-26 |
+| Profile photo (optional) | FR-002 | ✅ Approved 2026-12-26 |
+| About text | FR-003 | ✅ Approved 2026-12-26 |
+| AdminPortal case study and images | FR-005 | ⚠ Pending (only the name, as used in the About text, is approved) |
 | Additional project list and details | FR-006 | ⚠ Pending |
 | Experience entries | FR-007 | ⚠ Pending |
 | Skills and categories | FR-008 | ⚠ Pending |
-| Education, accomplishments, certifications | FR-009 | ⚠ Pending |
+| Education, accomplishments, certifications | FR-009 | ◐ Degree, concentration, expected graduation and GPA approved 2026-12-26; accomplishments and certifications ⚠ Pending |
 | Résumé (PDF) | FR-010 | ⚠ Pending |
-| Approved contact links | FR-011 | ⚠ Pending |
+| Approved contact links | FR-011 | ◐ LinkedIn and GitHub approved 2026-12-26; others ⚠ Pending |
+| Copyright notice | FR-012 | ✅ Approved 2026-12-26 |
 | Page title, meta description | NFR-011 | ⚠ Pending |
 | Open Graph preview image | NFR-011 | ⚠ Pending |
 | Favicon | NFR-011 | ⚠ Pending |
 | Security header policy | NFR-012 | ⚠ Pending |
+
+### 4.4 Publication approvals
+Approved by the owner on **2026-12-26** after visual review of the homepage. Only the items listed here are approved; everything else in §4.3 remains pending.
+
+| Item | Approved content |
+|---|---|
+| Full name | Christopher Henning |
+| Professional title | Software Developer & Enterprise Systems Professional |
+| Professional introduction | "I build software that connects enterprise systems, automates complex workflows, and solves real-world operational challenges." |
+| Profile photo | The owner-supplied headshot (`src/assets/christopher-henning.jpg`) |
+| About section | The three About paragraphs in `src/content/about.ts`, including the AdminPortal name |
+| Education | Kennesaw State University; Bachelor of Science in Information Technology, Enterprise Systems concentration; expected graduation Spring 2027; cumulative GPA 3.81 |
+| Profile links | LinkedIn (`https://www.linkedin.com/in/chris-henning/`) and GitHub (`https://github.com/chenningksu`) |
+| Copyright notice | "© {current year} Christopher Henning" |
+
+Not approved: the résumé PDF and its other contents (including location, experience details, projects, honors, coursework and certifications), the AdminPortal case study, and any other contact details.
 
 ---
 
@@ -463,3 +484,4 @@ Release v1.0 is accepted when:
 | 0.1 | 2026-11-29 | AI-assisted draft | Initial draft for owner review. |
 | 0.2 | 2026-11-29 | AI-assisted draft | Owner revisions: NFR-015 raised to Must; production exclusion of unapproved content and a no-confidential-data-in-repo rule (NFR-009, NFR-012, CR-02, CR-03, new CR-07, §4.3); 44 × 44 px touch targets (FR-014); content-driven navigation collapse (FR-001, FR-014); first-screen expectation revised (§1.3); automated vs. manual accessibility validation clarified (NFR-003); tests and CI required for release (§8). |
 | 1.0 | 2026-11-29 | Owner | Requirements approved as the implementation baseline. This approves the requirements only, **not** professional content: every item marked ⚠ Pending (§4.3) still requires separate owner approval. |
+| 1.1 | 2026-12-26 | AI-assisted, owner-approved | Recorded the owner's publication approval of specific profile, About, education, link and copyright content (new §4.4; status updates in §1.4, §2, FR-002, FR-003, FR-009, FR-011, FR-012 and §4.3). All other content remains pending. No change to requirements. |

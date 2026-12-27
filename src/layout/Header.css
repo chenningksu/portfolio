@@ -1,0 +1,136 @@
+/* Mobile first: links collapse into a disclosure menu below 40em. */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--header-height);
+}
+
+.site-header__brand,
+.site-header__brand:hover {
+  color: var(--color-text);
+}
+
+.site-header__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--button-min-height);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+}
+
+.site-header__brand:hover {
+  text-decoration: underline;
+}
+
+/* Menu toggle: 44px minimum target (FR-014 AC6). */
+.site-header__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: var(--button-min-height);
+  min-height: var(--button-min-height);
+  padding: var(--space-2) var(--space-3);
+  border: var(--button-border-width) solid var(--color-border-strong);
+  border-radius: var(--button-radius);
+  background-color: transparent;
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.site-header__toggle:hover {
+  border-color: var(--color-accent);
+}
+
+/* Three-line icon drawn with borders, in the text color. */
+.site-header__toggle-icon {
+  position: relative;
+  width: 1.125rem;
+  height: 2px;
+  background-color: currentColor;
+}
+
+.site-header__toggle-icon::before,
+.site-header__toggle-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: currentColor;
+}
+
+.site-header__toggle-icon::before {
+  top: -6px;
+}
+
+.site-header__toggle-icon::after {
+  top: 6px;
+}
+
+/* Collapsed menu: hidden (and so not focusable) until opened. */
+.site-header__list {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  flex-direction: column;
+  padding: var(--space-2) var(--gutter) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-bg);
+  list-style: none;
+  box-shadow: var(--shadow-md);
+}
+
+.site-header__list--open {
+  display: flex;
+}
+
+.site-header__link,
+.site-header__link:hover {
+  color: var(--color-text);
+}
+
+.site-header__link {
+  display: flex;
+  align-items: center;
+  min-height: var(--button-min-height);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+}
+
+.site-header__link:hover {
+  text-decoration: underline;
+}
+
+/* Full navigation fits: show links inline and hide the toggle. */
+@media (min-width: 40em) {
+  .site-header__toggle {
+    display: none;
+  }
+
+  .site-header__list,
+  .site-header__list--open {
+    display: flex;
+    position: static;
+    flex-direction: row;
+    gap: var(--space-2);
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}

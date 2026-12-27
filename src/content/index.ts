@@ -1,10 +1,15 @@
-import type { SiteContent } from '../types/content'
-import { placeholderSite } from './placeholders/site'
-import { productionSite } from './site'
+import type { PortfolioContent } from '../types/content'
+import { productionContent } from './production'
 
 /**
- * Single access point for content. Vite replaces import.meta.env.DEV with a
- * constant, so production builds drop the placeholder branch. Exclusion is
- * still verified against the real build output (ARCHITECTURE.md §3.2).
+ * Single access point for content (ARCHITECTURE.md §3).
+ *
+ * Vite replaces import.meta.env.DEV with a constant and removes the dead
+ * branch before resolving imports. Development content is therefore loaded
+ * with a dynamic import: a static import would still add any assets it
+ * imports to the production build, even though the code that uses them is
+ * removed. Exclusion is verified against the real build output (§3.2).
  */
-export const site: SiteContent = import.meta.env.DEV ? placeholderSite : productionSite
+export const content: PortfolioContent = import.meta.env.DEV
+  ? (await import('./development')).developmentContent
+  : productionContent

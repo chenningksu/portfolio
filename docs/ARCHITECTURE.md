@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document status | **Approved — Implementation Baseline** |
-| Version | 1.1 |
+| Version | 1.2 |
 | Date | 2026-12-26 |
 | Requirements baseline | [REQUIREMENTS.md](REQUIREMENTS.md) v1.0 |
 | Governing instructions | [CLAUDE.md](../CLAUDE.md) |
@@ -39,6 +39,7 @@ Directories are created only when their first file is added (CLAUDE.md).
 src/
 ├── main.tsx                 Entry point: imports global styles, mounts <App/>
 ├── App.tsx                  Composes SkipLink, Header, <main> with sections, Footer
+├── App.css                  Development-notice style
 ├── layout/
 │   ├── SkipLink.tsx         "Skip to main content" link (FR-013)
 │   ├── Header.tsx           Site name, primary <nav>, mobile menu toggle (FR-001, FR-014)
@@ -59,9 +60,12 @@ src/
 │   ├── ProjectCard.tsx      Reused for every project card
 │   └── TagList.tsx          Technology / skill tags
 ├── content/
-│   ├── profile.ts, projects.ts, experience.ts, skills.ts, education.ts, links.ts
+│   ├── site.ts, profile.ts, about.ts, education.ts, links.ts   Approved content (approved: true)
+│   │                        (later: projects.ts, experience.ts, skills.ts)
+│   ├── production.ts        Composes approved content into the production PortfolioContent
+│   ├── development.ts       Approved content plus placeholders; loaded only in development (§3.2)
 │   ├── placeholders/        Fictional development-only content (CR-07)
-│   └── index.ts             Single access point; selects approved vs. development content (§3)
+│   └── index.ts             Single access point; selects production or development content (§3.2)
 ├── types/
 │   └── content.ts           Interfaces for all content (NFR-007)
 ├── styles/
@@ -98,32 +102,43 @@ All professional content is typed data in `src/content/` (NFR-009). Every entry 
 interface ContentEntry {
   readonly approved: boolean   // NFR-009 AC4
 }
-interface Project extends ContentEntry {
-  readonly id: string
-  readonly title: string
-  readonly summary: string
-  readonly technologies: readonly string[]
-  readonly featured: boolean
-  readonly links?: readonly ContactLink[]
+// Implemented in src/types/content.ts:
+interface Profile extends ContentEntry { name; title; introduction; headshot?: ImageAsset }
+interface AboutContent extends ContentEntry { paragraphs: readonly string[] }
+interface EducationEntry extends ContentEntry { institution; degree; details: readonly EducationDetail[] }
+interface ProfileLink extends ContentEntry { id; label; href }   // label is the full accessible name
+
+// Everything the page renders. A missing or empty part means "no approved
+// content": the matching section and its nav link are omitted.
+interface PortfolioContent {
+  readonly site: SiteContent
+  readonly profile?: Profile
+  readonly about?: AboutContent
+  readonly education: readonly EducationEntry[]
+  readonly links: readonly ProfileLink[]
 }
-// Profile, ExperienceEntry, SkillCategory, EducationEntry, ContactLink follow the same pattern
+// Project, ExperienceEntry and SkillCategory follow the same pattern when their sections are built.
 ```
+
+`sections/sectionConfig.ts` lists each section with an `isVisible(content)` check; `App.tsx` renders only visible sections and the header builds its links from the same list.
 
 ### 3.2 Keeping unapproved content out of production (NFR-009, CR-02, CR-07)
 Filtering at runtime would hide unapproved entries but still ship them in the JavaScript bundle, which violates NFR-009 AC3. Exclusion therefore happens **at build time**, with three layers of protection:
 
 | Layer | Mechanism |
 |---|---|
-| 1. Repository rule | Only two kinds of content are committed: **approved** real content (`approved: true`) in `src/content/*.ts`, and **fictional placeholders** (`approved: false`, text prefixed `[PLACEHOLDER]`) in `src/content/placeholders/`. Unapproved *real* drafts are never committed, because the repository is public. |
-| 2. Build-time selection | `content/index.ts` includes placeholders only when `import.meta.env.DEV` is true. Vite replaces this flag with a constant, so production builds remove the placeholder branch and its imports. |
-| 3. Verification | Exclusion is verified against a **real production build** (see below) by `scripts/check-dist.mjs`, which runs automatically at the end of every `npm run build`. Unit tests also assert that every entry in the production content files has `approved: true`. |
+| 1. Repository rule | Only two kinds of content are committed: **approved** real content (`approved: true`) in `src/content/*.ts`, and **fictional placeholders** (`approved: false`, text prefixed `[PLACEHOLDER]`) in `src/content/placeholders/`. Unapproved *real* drafts are never committed, because the repository is public. They may be used locally for review only, and must be loaded through `development.ts` like placeholders. |
+| 2. Build-time selection | `content/index.ts` statically imports only `production.ts` (approved content). Development content (`development.ts`: approved content plus placeholders) is loaded with a **dynamic import inside an `import.meta.env.DEV` branch**, using top-level `await`. Vite replaces the flag with `false` in production builds and removes the dead branch before resolving imports, so `development.ts` and everything it imports are never part of the production module graph. |
+| 3. Verification | Exclusion is verified against a **real production build** (see below) by `scripts/check-dist.mjs`, which runs automatically at the end of every `npm run build`. Unit tests also assert that every entry in the production content files has `approved: true`, and that production mode renders approved content without placeholders. |
+
+**Why a dynamic import (not a static import plus tree-shaking):** a static import of development-only content is resolved even when the code that uses it is removed. Its text is tree-shaken out, but any **asset** it imports (for example an image) is still emitted to `dist/`. This was observed during implementation: an image imported only by development content appeared in the production build while `check-dist.mjs` passed. Loading all development-only content through the dynamic import in `content/index.ts` prevents this. Approved images are imported statically by approved content files, so they are emitted as intended.
 
 **Verification requirement:** layers 1 and 2 are design measures, not proof. Static imports, tree-shaking behavior and the `[PLACEHOLDER]` marker scan must **not** be treated as evidence on their own that unapproved content has been removed. Exclusion is accepted only after these checks on actual production build output:
 1. Run a real production build (`npm run build`) locally and in CI.
 2. `scripts/check-dist.mjs` (native Node.js, no dependencies) scans every text file in `dist/`. It reads every string value from the placeholder source files in `src/content/placeholders/` (without executing them) and fails the build if any of those values, in raw or JavaScript-escaped form, or the `[PLACEHOLDER]` marker appears. It also verifies that `index.html` and every asset it references exist. Matched values are never printed.
 3. Serve the build with `npm run preview` and confirm in the browser that sections without approved content, and their nav links, are absent.
 
-Because it is part of `npm run build`, the script runs locally, in CI and in Cloudflare's production build, so a failed check blocks deployment. Its known limits are computed strings, template literals containing `${…}` and placeholder values shorter than 8 characters; this is one reason the manual check (3) and content review remain required.
+Because it is part of `npm run build`, the script runs locally, in CI and in Cloudflare's production build, so a failed check blocks deployment. Its known limits are computed strings, template literals containing `${…}` and placeholder values shorter than 8 characters. It also checks only text: it reads values from `src/content/placeholders/` only and does not detect binary assets such as images. Review the `dist/` file list after content changes. These limits are one reason the manual check (3) and content review remain required.
 
 ```mermaid
 flowchart LR
@@ -142,7 +157,7 @@ In development, the page displays placeholder content so the layout can be built
 - Confidential employer information is never written to any file in the repository: content, comments, tests, fixtures or commit messages.
 - Screenshots and diagrams (e.g., for AdminPortal) are created from sanitized or fictional data and approved before they are committed.
 - `check-dist.mjs` also fails the build on private IPv4 addresses (RFC 1918: 10/8, 172.16/12, 192.168/16) and common credential formats (private-key blocks, AWS access keys, GitHub and Slack tokens) in `dist/`, as a safety net. It does not replace review before each commit.
-- The résumé PDF (FR-010) and contact links (FR-011) are added only after owner approval; until then no link is rendered.
+- The résumé PDF (FR-010) and contact links (FR-011) are added only after owner approval; until then no link is rendered. The LinkedIn and GitHub links are approved (REQUIREMENTS §4.4); the résumé is not.
 
 ---
 
@@ -220,7 +235,7 @@ flowchart LR
    - Uses free Actions minutes for public repositories (NFR-015 AC5, NFR-014).
 3. **Pull requests:** the release PR to `main` must have passing CI before merge (NFR-015 AC4, REQUIREMENTS §8). Branch protection on `main` requiring CI is approved in principle, subject to the repository's GitHub plan supporting it. It is configured only after CI is set up and working (§9).
 4. **Deployment:** unchanged. The existing Cloudflare GitHub integration builds `main` and deploys it. CI never deploys, and no Wrangler or Cloudflare configuration changes (TC-06, TC-07).
-5. **Before the first push of the feature branch:** verify whether the Cloudflare integration creates preview deployments for non-production branches (§9). This is currently **unverified**.
+5. **Preview deployments:** verified before the first push (§9). The Cloudflare integration builds non-production branches with `npm run build` and runs `npx wrangler preview`, which requires the empty `"previews": {}` block in `wrangler.jsonc` (owner-approved). Production still deploys only from `main`.
 
 ---
 
@@ -271,7 +286,7 @@ Recorded 2026-12-26.
 | # | Topic | Decision | Status |
 |---|---|---|---|
 | 1 | Test dependencies | `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom` and `@testing-library/user-event` are **approved** for the testing phase. They are installed in plan step 3, not before. | Approved; install deferred to step 3 |
-| 2 | Cloudflare preview deployments | Whether the existing integration builds non-production branches has **not been verified**. It must be verified before the feature branch is first pushed. | **Pending verification** |
+| 2 | Cloudflare preview deployments | Verified by the owner in the Cloudflare dashboard before the first push: preview branch builds are enabled (`npm run build`, then `npx wrangler preview`). The `previews` block was added to `wrangler.jsonc` with owner approval, and preview builds now succeed. | Verified |
 | 3 | Branch protection on `main` | **Approved in principle**, subject to the repository's GitHub plan supporting it. GitHub settings changes are deferred until CI is configured and working. | Deferred until after step 4 |
 | 4 | Node version | Standardizing on **Node 24** and aligning `@types/node` with it is **approved** as part of project maintenance. Cloudflare build compatibility must be verified before runtime requirements change. | Approved; pending Cloudflare compatibility check |
 
@@ -283,3 +298,4 @@ Recorded 2026-12-26.
 | 0.1 | 2026-12-26 | AI-assisted draft | Initial architecture draft for owner review. |
 | 1.0 | 2026-12-26 | Owner | Architecture and implementation plan approved as the implementation baseline. Owner decisions recorded (§9). Added: production content exclusion must be proven by testing real production build output (§3.2, §5, §6, §7, plan steps 4 and 6); `.gitattributes` added to project hygiene (step 1); Cloudflare preview verification required before the first push (§6, §8). |
 | 1.1 | 2026-12-26 | AI-assisted, owner-approved | Documentation correction: production build verification is implemented as the native Node.js script `scripts/check-dist.mjs`, run by `npm run build`, rather than a Vitest-based build-output test (§2, §3.2, §3.3, §5, §6, plan steps 4 and 6). CI steps updated to match the implemented workflow, including `npm audit` and `npm audit signatures`. No change to requirements or approved scope. |
+| 1.2 | 2026-12-26 | AI-assisted, owner-approved | Documented the implemented content selection: `production.ts` (approved content) is imported statically and `development.ts` (approved content plus placeholders) through a DEV-only dynamic import, because static imports still emit assets into production builds (§2, §3.1, §3.2). Recorded the `check-dist.mjs` text-only limitation, the implemented content interfaces and section configuration, verified Cloudflare preview builds (§6, §9 decision 2), and approved profile links (§3.3). No change to requirements or approved scope. |

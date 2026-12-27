@@ -1,32 +1,58 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { SiteContent } from '../types/content'
-import { designPreview } from './placeholders/designPreview'
+import type { ContentEntry, SiteContent } from '../types/content'
+import { about } from './about'
+import { education } from './education'
+import { links } from './links'
 import { placeholderSite } from './placeholders/site'
+import { productionContent } from './production'
+import { profile } from './profile'
 import { productionSite } from './site'
 
 const PLACEHOLDER_MARKER = '[PLACEHOLDER]'
 
-/** All string values of a content entry, for searching. */
+/** Every string anywhere in a value, for searching. */
+function allStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (Array.isArray(value)) return value.flatMap(allStrings)
+  if (value && typeof value === 'object') return Object.values(value).flatMap(allStrings)
+  return []
+}
+
 function textValues(entry: SiteContent): string[] {
   return Object.values(entry).filter((value): value is string => typeof value === 'string')
 }
 
-describe('production content', () => {
-  it('is marked approved', () => {
-    expect(productionSite.approved).toBe(true)
-  })
+const productionEntries: readonly ContentEntry[] = [productionSite, profile, about, ...education, ...links]
 
-  it('contains no placeholder marker', () => {
-    for (const text of textValues(productionSite)) {
-      expect(text).not.toContain(PLACEHOLDER_MARKER)
+describe('production content', () => {
+  it('marks every entry approved', () => {
+    for (const entry of productionEntries) {
+      expect(entry.approved).toBe(true)
     }
   })
 
-  it('contains no development placeholder text', () => {
-    const productionText = textValues(productionSite)
+  it('contains no placeholder marker or placeholder text', () => {
+    const productionText = allStrings(productionContent)
+    for (const text of productionText) expect(text).not.toContain(PLACEHOLDER_MARKER)
     for (const placeholderText of textValues(placeholderSite)) {
       expect(productionText).not.toContain(placeholderText)
     }
+  })
+
+  it('uses HTTPS for every profile link', () => {
+    for (const link of links) {
+      expect(new URL(link.href).protocol).toBe('https:')
+    }
+  })
+
+  it('keeps the hero introduction within about 60 words (FR-002)', () => {
+    expect(profile.introduction.split(/\s+/).length).toBeLessThanOrEqual(60)
+  })
+
+  it('gives the headshot alt text and intrinsic dimensions', () => {
+    expect(profile.headshot?.alt).toBeTruthy()
+    expect(profile.headshot?.width).toBeGreaterThan(0)
+    expect(profile.headshot?.height).toBeGreaterThan(0)
   })
 })
 
@@ -35,25 +61,25 @@ describe('placeholder content', () => {
     expect(placeholderSite.approved).toBe(false)
     expect(textValues(placeholderSite).some((text) => text.includes(PLACEHOLDER_MARKER))).toBe(true)
   })
-
-  it('design preview text is marked unapproved and carries the placeholder marker', () => {
-    expect(designPreview.approved).toBe(false)
-    expect(designPreview.intro).toContain(PLACEHOLDER_MARKER)
-  })
 })
 
 describe('content selection', () => {
-  it('selects placeholder content in development mode', async () => {
+  it('adds development placeholders to approved content in development mode', async () => {
     vi.resetModules()
     vi.stubEnv('DEV', true)
-    const { site } = await import('./index')
-    expect(site).toEqual(placeholderSite)
+    const { content } = await import('./index')
+    expect(content.site).toEqual(placeholderSite)
+    expect(content.profile).toEqual(profile)
+    expect(content.about).toEqual(about)
+    expect(content.education).toEqual(education)
+    expect(content.links).toEqual(links)
   })
 
-  it('selects production content when not in development mode', async () => {
+  it('selects only approved content when not in development mode', async () => {
     vi.resetModules()
     vi.stubEnv('DEV', false)
-    const { site } = await import('./index')
-    expect(site).toEqual(productionSite)
+    const { content } = await import('./index')
+    expect(content).toEqual(productionContent)
+    expect(allStrings(content).some((text) => text.includes(PLACEHOLDER_MARKER))).toBe(false)
   })
 })

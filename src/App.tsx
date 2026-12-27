@@ -1,28 +1,45 @@
-import { lazy, Suspense } from 'react'
-import { site } from './content'
-
-/**
- * Development-only design system preview. In production builds the condition
- * is the constant `false`, so this lazy import and its chunk are removed.
- * check-dist.mjs verifies that none of its text reaches dist/.
- */
-const DesignPreview = import.meta.env.DEV ? lazy(() => import('./dev/DesignPreview')) : null
+import { content } from './content'
+import { Footer } from './layout/Footer'
+import { Header } from './layout/Header'
+import { SkipLink } from './layout/SkipLink'
+import { getNavItems, getVisibleSections } from './sections/sectionConfig'
+import './App.css'
 
 function App() {
+  const sections = getVisibleSections(content)
+  const visibleSectionIds = new Set(sections.map((section) => section.id))
+  const ownerName = content.profile?.name
+
   return (
-    <main id="main" tabIndex={-1} className="section">
-      <div className="container">
-        <div className="stack">
-          <h1>{site.heading}</h1>
-          {site.notice && <p>{site.notice}</p>}
-        </div>
-        {DesignPreview && (
-          <Suspense fallback={null}>
-            <DesignPreview />
-          </Suspense>
+    <>
+      <SkipLink />
+      <Header brand={ownerName ?? content.site.heading} navItems={getNavItems(content)} />
+      <main id="main" tabIndex={-1}>
+        {content.site.notice && (
+          <div className="container">
+            <p className="dev-notice">{content.site.notice}</p>
+          </div>
         )}
-      </div>
-    </main>
+        {/* Without an approved hero, the shell keeps the page's single <h1>. */}
+        {!visibleSectionIds.has('hero') && (
+          <div className="section">
+            <div className="container">
+              <h1>{content.site.heading}</h1>
+            </div>
+          </div>
+        )}
+        {sections.map(({ id, title, component: SectionComponent }) => (
+          <SectionComponent
+            key={id}
+            id={id}
+            title={title}
+            content={content}
+            visibleSectionIds={visibleSectionIds}
+          />
+        ))}
+      </main>
+      {ownerName && <Footer ownerName={ownerName} links={content.links} />}
+    </>
   )
 }
 
