@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document status | **Approved — Implementation Baseline** |
-| Version | 1.1 |
+| Version | 1.2 |
 | Date | 2026-11-29 |
 | Production URL | https://christopher-henning.com |
 | Repository | `chenningksu/portfolio` (public) |
@@ -65,7 +65,7 @@ This document defines the requirements for the initial release (v1.0) of the own
 | FR-004 | Featured projects section | Must | ⚠ Pending |
 | FR-005 | AdminPortal flagship project | Must | ⚠ Pending |
 | FR-006 | Additional project cards | Should | ⚠ Pending |
-| FR-007 | Professional experience section | Must | ⚠ Pending |
+| FR-007 | Professional experience section | Must | ✅ Approved |
 | FR-008 | Technical skills by category | Must | ⚠ Pending |
 | FR-009 | Education and academic accomplishments | Must | ◐ Partially approved |
 | FR-010 | Résumé access | Should | ⚠ Pending |
@@ -145,7 +145,7 @@ The site shall list professional experience in reverse chronological order.
 3. Entries are sorted most recent first.
 4. No employer-confidential information is included.
 
-**⚠ Pending owner approval:** all roles, organizations, dates, and descriptions.
+**✅ Approved (§4.4):** three roles with approved generic organization descriptions, years and summary highlights. By owner decision, **employer names are not published**; AC2 is met with the approved generic descriptions.
 
 ### FR-008 — Technical skills by category
 The site shall present technical skills grouped by category.
@@ -398,7 +398,7 @@ Until an item is approved, it must not appear in the production website or produ
 | About text | FR-003 | ✅ Approved 2026-12-26 |
 | AdminPortal case study and images | FR-005 | ⚠ Pending (only the name, as used in the About text, is approved) |
 | Additional project list and details | FR-006 | ⚠ Pending |
-| Experience entries | FR-007 | ⚠ Pending |
+| Experience entries | FR-007 | ✅ Approved (roles, generic organization descriptions, years, highlights; no employer names) |
 | Skills and categories | FR-008 | ⚠ Pending |
 | Education, accomplishments, certifications | FR-009 | ◐ Degree, concentration, expected graduation and GPA approved 2026-12-26; accomplishments and certifications ⚠ Pending |
 | Résumé (PDF) | FR-010 | ⚠ Pending |
@@ -423,7 +423,15 @@ Approved by the owner on **2026-12-26** after visual review of the homepage. Onl
 | Profile links | LinkedIn (`https://www.linkedin.com/in/chris-henning/`) and GitHub (`https://github.com/chenningksu`) |
 | Copyright notice | "© {current year} Christopher Henning" |
 
-Not approved: the résumé PDF and its other contents (including location, experience details, projects, honors, coursework and certifications), the AdminPortal case study, and any other contact details.
+**Professional experience** (approved by the owner after the 2026-12-26 approvals above; organizations shown only as approved generic descriptions, never employer names):
+
+| Role | Organization (generic description) | Years | Approved highlights |
+|---|---|---|---|
+| Server Administrator | Local Government — Information Technology | 2021 – Present | Enterprise systems administration and infrastructure. Python and Flask application development. PowerShell and PowerCLI automation. Enterprise API integration and workflow automation. |
+| Process Control Supervisor | Public Water Utility | 2021 | Technical leadership supporting industrial control systems. Coordination of system maintenance and operational reliability. |
+| Process Control Analyst | Public Water Utility | 2017 – 2021 | Development and maintenance of SCADA applications. Industrial systems integration and communications. Support of mission-critical operational systems. |
+
+Not approved: the résumé PDF and its other contents (including location, employer names, other experience details, projects, honors, coursework and certifications), technical skills, featured projects and the AdminPortal case study, certifications, and any other contact details.
 
 ---
 
@@ -485,3 +493,4 @@ Release v1.0 is accepted when:
 | 0.2 | 2026-11-29 | AI-assisted draft | Owner revisions: NFR-015 raised to Must; production exclusion of unapproved content and a no-confidential-data-in-repo rule (NFR-009, NFR-012, CR-02, CR-03, new CR-07, §4.3); 44 × 44 px touch targets (FR-014); content-driven navigation collapse (FR-001, FR-014); first-screen expectation revised (§1.3); automated vs. manual accessibility validation clarified (NFR-003); tests and CI required for release (§8). |
 | 1.0 | 2026-11-29 | Owner | Requirements approved as the implementation baseline. This approves the requirements only, **not** professional content: every item marked ⚠ Pending (§4.3) still requires separate owner approval. |
 | 1.1 | 2026-12-26 | AI-assisted, owner-approved | Recorded the owner's publication approval of specific profile, About, education, link and copyright content (new §4.4; status updates in §1.4, §2, FR-002, FR-003, FR-009, FR-011, FR-012 and §4.3). All other content remains pending. No change to requirements. |
+| 1.2 | 2026-12-26 | AI-assisted, owner-approved | Recorded the owner's publication approval of three professional experience entries with generic organization descriptions and without employer names, satisfying FR-007 AC2 (§2, FR-007, §4.3, §4.4). Skills, projects, certifications and the résumé remain pending. No change to requirements. |

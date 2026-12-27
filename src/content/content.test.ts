@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ContentEntry, SiteContent } from '../types/content'
 import { about } from './about'
 import { education } from './education'
+import { experience } from './experience'
 import { links } from './links'
 import { placeholderSite } from './placeholders/site'
 import { productionContent } from './production'
@@ -22,7 +23,14 @@ function textValues(entry: SiteContent): string[] {
   return Object.values(entry).filter((value): value is string => typeof value === 'string')
 }
 
-const productionEntries: readonly ContentEntry[] = [productionSite, profile, about, ...education, ...links]
+const productionEntries: readonly ContentEntry[] = [
+  productionSite,
+  profile,
+  about,
+  ...experience,
+  ...education,
+  ...links,
+]
 
 describe('production content', () => {
   it('marks every entry approved', () => {
@@ -49,6 +57,24 @@ describe('production content', () => {
     expect(profile.introduction.split(/\s+/).length).toBeLessThanOrEqual(60)
   })
 
+  it('lists experience most recent first (FR-007 AC3)', () => {
+    const sortKey = (entry: (typeof experience)[number]) => [entry.endYear ?? Infinity, entry.startYear]
+    for (let i = 1; i < experience.length; i++) {
+      const [prevEnd, prevStart] = sortKey(experience[i - 1])
+      const [end, start] = sortKey(experience[i])
+      expect(prevEnd > end || (prevEnd === end && prevStart >= start)).toBe(true)
+    }
+  })
+
+  it('gives every experience entry a unique id, organization, valid years and at least one highlight', () => {
+    expect(new Set(experience.map((entry) => entry.id)).size).toBe(experience.length)
+    for (const entry of experience) {
+      expect(entry.organization.trim()).not.toBe('')
+      expect(entry.endYear === undefined || entry.endYear >= entry.startYear).toBe(true)
+      expect(entry.highlights.length).toBeGreaterThan(0)
+    }
+  })
+
   it('gives the headshot alt text and intrinsic dimensions', () => {
     expect(profile.headshot?.alt).toBeTruthy()
     expect(profile.headshot?.width).toBeGreaterThan(0)
@@ -71,6 +97,7 @@ describe('content selection', () => {
     expect(content.site).toEqual(placeholderSite)
     expect(content.profile).toEqual(profile)
     expect(content.about).toEqual(about)
+    expect(content.experience).toEqual(experience)
     expect(content.education).toEqual(education)
     expect(content.links).toEqual(links)
   })

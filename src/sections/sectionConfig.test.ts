@@ -8,19 +8,26 @@ describe('sectionConfig', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('shows the hero and About sections, with an About nav link, when content exists', () => {
-    expect(getVisibleSections(testContent).map((section) => section.id)).toEqual(['hero', 'about'])
-    expect(getNavItems(testContent)).toEqual([{ id: 'about', label: 'About' }])
+  it('shows hero, About and Experience in order, with nav links for About and Experience', () => {
+    expect(getVisibleSections(testContent).map((section) => section.id)).toEqual(['hero', 'about', 'experience'])
+    expect(getNavItems(testContent)).toEqual([
+      { id: 'about', label: 'About' },
+      { id: 'experience', label: 'Experience' },
+    ])
   })
 
   it('hides a section and its nav link when it has no content', () => {
-    const content = { ...testContent, about: undefined }
-    expect(getVisibleSections(content).map((section) => section.id)).toEqual(['hero'])
-    expect(getNavItems(content)).toEqual([])
+    const withoutAbout = { ...testContent, about: undefined }
+    expect(getVisibleSections(withoutAbout).map((section) => section.id)).toEqual(['hero', 'experience'])
+    expect(getNavItems(withoutAbout)).toEqual([{ id: 'experience', label: 'Experience' }])
+
+    const withoutExperience = { ...testContent, experience: [] }
+    expect(getVisibleSections(withoutExperience).map((section) => section.id)).toEqual(['hero', 'about'])
+    expect(getNavItems(withoutExperience)).toEqual([{ id: 'about', label: 'About' }])
   })
 
-  it('renders no sections when no profile content is approved', () => {
-    const content = { ...testContent, profile: undefined, about: undefined }
+  it('renders no sections when no content is approved', () => {
+    const content = { ...testContent, profile: undefined, about: undefined, experience: [] }
     expect(getVisibleSections(content)).toEqual([])
     expect(getNavItems(content)).toEqual([])
   })

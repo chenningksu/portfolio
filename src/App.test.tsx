@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { about } from './content/about'
 import { education } from './content/education'
+import { experience } from './content/experience'
 import { links } from './content/links'
 import { placeholderSite } from './content/placeholders/site'
 import { profile } from './content/profile'
@@ -107,6 +108,48 @@ describe('App in production mode', () => {
     }
   })
 
+  it('renders the approved Experience timeline in content order', async () => {
+    await renderProductionApp()
+    const region = screen.getByRole('region', { name: 'Experience' })
+    expect(region).toHaveAttribute('id', 'experience')
+    expect(within(region).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(
+      experience.map((entry) => entry.role),
+    )
+    for (const entry of experience) {
+      const heading = within(region).getByRole('heading', { level: 3, name: entry.role })
+      expect(heading.nextElementSibling).toHaveTextContent(entry.organization)
+      for (const highlight of entry.highlights) {
+        expect(within(region).getByText(highlight)).toBeInTheDocument()
+      }
+    }
+    expect(experience.map((entry) => entry.organization)).toEqual([
+      'Local Government — Information Technology',
+      'Public Water Utility',
+      'Public Water Utility',
+    ])
+    const periods = Array.from(region.querySelectorAll('.timeline__period')).map((p) => p.textContent)
+    expect(periods).toEqual(['2021 – Present', '2021', '2017 – 2021'])
+  })
+
+  it('lists About and Experience in the primary navigation, in page order', async () => {
+    await renderProductionApp()
+    const nav = screen.getByRole('navigation', { name: 'Primary' })
+    expect(within(nav).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['About', '#about'],
+      ['Experience', '#experience'],
+    ])
+  })
+
+  it('keeps a valid heading hierarchy: one h1, then h2 sections with h3 subsections', async () => {
+    const { container } = await renderProductionApp()
+    const levels = Array.from(container.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((h) => Number(h.tagName[1]))
+    expect(levels.filter((level) => level === 1)).toHaveLength(1)
+    expect(levels[0]).toBe(1)
+    for (let i = 1; i < levels.length; i++) {
+      expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1)
+    }
+  })
+
   it('renders the approved profile links in the hero and footer', async () => {
     await renderProductionApp()
     for (const link of links) {
@@ -149,7 +192,7 @@ describe('App in production mode', () => {
 describe('App without approved profile content', () => {
   it('falls back to the generic shell: one h1, no navigation, sections or footer', async () => {
     vi.resetModules()
-    const shellContent: PortfolioContent = { site: productionSite, education: [], links: [] }
+    const shellContent: PortfolioContent = { site: productionSite, experience: [], education: [], links: [] }
     vi.doMock('./content', () => ({ content: shellContent }))
     try {
       const { default: ShellApp } = await import('./App')

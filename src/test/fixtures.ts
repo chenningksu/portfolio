@@ -14,6 +14,34 @@ export const testContent: PortfolioContent = {
     approved: true,
     paragraphs: ['First fictional about paragraph.', 'Second fictional about paragraph.'],
   },
+  experience: [
+    {
+      approved: true,
+      id: 'current-role',
+      role: 'Fictional Current Role',
+      organization: 'Fictional Organization A',
+      startYear: 2090,
+      highlights: ['First fictional highlight.', 'Second fictional highlight.'],
+    },
+    {
+      approved: true,
+      id: 'single-year-role',
+      role: 'Fictional Single-Year Role',
+      organization: 'Fictional Organization B',
+      startYear: 2089,
+      endYear: 2089,
+      highlights: ['Single-year fictional highlight.'],
+    },
+    {
+      approved: true,
+      id: 'earlier-role',
+      role: 'Fictional Earlier Role',
+      organization: 'Fictional Organization B',
+      startYear: 2080,
+      endYear: 2089,
+      highlights: [],
+    },
+  ],
   education: [
     {
       approved: true,

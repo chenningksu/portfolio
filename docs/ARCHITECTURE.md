@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Document status | **Approved — Implementation Baseline** |
-| Version | 1.2 |
+| Version | 1.3 |
 | Date | 2026-12-26 |
 | Requirements baseline | [REQUIREMENTS.md](REQUIREMENTS.md) v1.0 |
 | Governing instructions | [CLAUDE.md](../CLAUDE.md) |
@@ -60,8 +60,8 @@ src/
 │   ├── ProjectCard.tsx      Reused for every project card
 │   └── TagList.tsx          Technology / skill tags
 ├── content/
-│   ├── site.ts, profile.ts, about.ts, education.ts, links.ts   Approved content (approved: true)
-│   │                        (later: projects.ts, experience.ts, skills.ts)
+│   ├── site.ts, profile.ts, about.ts, experience.ts, education.ts, links.ts
+│   │                        Approved content (approved: true); later: projects.ts, skills.ts
 │   ├── production.ts        Composes approved content into the production PortfolioContent
 │   ├── development.ts       Approved content plus placeholders; loaded only in development (§3.2)
 │   ├── placeholders/        Fictional development-only content (CR-07)
@@ -105,6 +105,8 @@ interface ContentEntry {
 // Implemented in src/types/content.ts:
 interface Profile extends ContentEntry { name; title; introduction; headshot?: ImageAsset }
 interface AboutContent extends ContentEntry { paragraphs: readonly string[] }
+interface ExperienceEntry extends ContentEntry { id; role; organization; startYear; endYear?; highlights: readonly string[] }
+// organization: approved generic description, not an employer name; no endYear = "Present"
 interface EducationEntry extends ContentEntry { institution; degree; details: readonly EducationDetail[] }
 interface ProfileLink extends ContentEntry { id; label; href }   // label is the full accessible name
 
@@ -114,10 +116,11 @@ interface PortfolioContent {
   readonly site: SiteContent
   readonly profile?: Profile
   readonly about?: AboutContent
+  readonly experience: readonly ExperienceEntry[]   // most recent first
   readonly education: readonly EducationEntry[]
   readonly links: readonly ProfileLink[]
 }
-// Project, ExperienceEntry and SkillCategory follow the same pattern when their sections are built.
+// Project and SkillCategory follow the same pattern when their sections are built.
 ```
 
 `sections/sectionConfig.ts` lists each section with an `isVisible(content)` check; `App.tsx` renders only visible sections and the header builds its links from the same list.
@@ -299,3 +302,4 @@ Recorded 2026-12-26.
 | 1.0 | 2026-12-26 | Owner | Architecture and implementation plan approved as the implementation baseline. Owner decisions recorded (§9). Added: production content exclusion must be proven by testing real production build output (§3.2, §5, §6, §7, plan steps 4 and 6); `.gitattributes` added to project hygiene (step 1); Cloudflare preview verification required before the first push (§6, §8). |
 | 1.1 | 2026-12-26 | AI-assisted, owner-approved | Documentation correction: production build verification is implemented as the native Node.js script `scripts/check-dist.mjs`, run by `npm run build`, rather than a Vitest-based build-output test (§2, §3.2, §3.3, §5, §6, plan steps 4 and 6). CI steps updated to match the implemented workflow, including `npm audit` and `npm audit signatures`. No change to requirements or approved scope. |
 | 1.2 | 2026-12-26 | AI-assisted, owner-approved | Documented the implemented content selection: `production.ts` (approved content) is imported statically and `development.ts` (approved content plus placeholders) through a DEV-only dynamic import, because static imports still emit assets into production builds (§2, §3.1, §3.2). Recorded the `check-dist.mjs` text-only limitation, the implemented content interfaces and section configuration, verified Cloudflare preview builds (§6, §9 decision 2), and approved profile links (§3.3). No change to requirements or approved scope. |
+| 1.3 | 2026-12-26 | AI-assisted | Added `experience.ts` and the `ExperienceEntry` interface to the directory plan and content model (§2, §3.1). No change to requirements or approved scope. |

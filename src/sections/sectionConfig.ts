@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { NavItem } from '../layout/Header'
 import type { PortfolioContent } from '../types/content'
 import { About } from './About'
+import { Experience } from './Experience'
 import { Hero } from './Hero'
 
 /** Props every section component receives. */
@@ -37,6 +38,13 @@ export const sectionDefinitions: readonly SectionDefinition[] = [
     navLabel: 'About',
     component: About,
     isVisible: (content) => content.about !== undefined,
+  },
+  {
+    id: 'experience',
+    title: 'Experience',
+    navLabel: 'Experience',
+    component: Experience,
+    isVisible: (content) => content.experience.length > 0,
   },
 ]
 

@@ -1,6 +1,7 @@
 import type { PortfolioContent } from '../types/content'
 import { about } from './about'
 import { education } from './education'
+import { experience } from './experience'
 import { links } from './links'
 import { profile } from './profile'
 import { productionSite } from './site'
@@ -10,6 +11,7 @@ export const productionContent: PortfolioContent = {
   site: productionSite,
   profile,
   about,
+  experience,
   education,
   links,
 }

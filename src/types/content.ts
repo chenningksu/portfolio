@@ -30,6 +30,23 @@ export interface AboutContent extends ContentEntry {
   readonly paragraphs: readonly string[]
 }
 
+/**
+ * A professional position (FR-007). Years only. Without `endYear` the role is
+ * current ("Present"); equal start and end years show a single year.
+ */
+export interface ExperienceEntry extends ContentEntry {
+  readonly id: string
+  readonly role: string
+  /**
+   * Owner-approved generic organization description (FR-007 AC2), e.g.
+   * "Public Water Utility". Employer names are not published.
+   */
+  readonly organization: string
+  readonly startYear: number
+  readonly endYear?: number
+  readonly highlights: readonly string[]
+}
+
 /** A labelled fact about an education entry, e.g. "Expected graduation". */
 export interface EducationDetail {
   readonly label: string
@@ -58,6 +75,8 @@ export interface PortfolioContent {
   readonly site: SiteContent
   readonly profile?: Profile
   readonly about?: AboutContent
+  /** Most recent first (FR-007 AC3). */
+  readonly experience: readonly ExperienceEntry[]
   readonly education: readonly EducationEntry[]
   readonly links: readonly ProfileLink[]
 }
